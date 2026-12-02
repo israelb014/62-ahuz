@@ -67,6 +67,16 @@ class SmokeTest {
         compose.onNodeWithTag("setup_go").performScrollTo().performClick()
 
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("btn_in")).fetchSemanticsNodes().isNotEmpty() }
+        // הבועה החד-פעמית "לא בטוחה מה לעשות?" נעלמת בלחיצה
+        if (compose.onAllNodes(hasTestTag("help_hint")).fetchSemanticsNodes().isNotEmpty()) {
+            shot("0b-hint")
+            compose.onNodeWithTag("help_hint").performClick()
+        }
+        // צילום זמני של מסך העזרה לבדיקה חזותית
+        compose.onNodeWithTag("nav_help").performClick()
+        shot("0c-help")
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("btn_in")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("נכנסתי").assertIsDisplayed()
         shot("1-idle")
         compose.onNodeWithTag("btn_in").performClick()

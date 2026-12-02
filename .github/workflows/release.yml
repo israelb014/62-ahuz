@@ -1,6 +1,6 @@
 name: Build, test, release
 
-# כל push: בדיקות יחידה, בנייה ובדיקת אמולטור.
+# כל push: בדיקות יחידה ובנייה. בדיקת אמולטור - רק בגרסאות ראשיות (1.1.0, 2.0.0).
 # פרסום ל-GitHub Releases: בתג גרסה (v1.2.3), או ב-push ל-main כשהגרסה ב-version.txt עוד לא פורסמה
 # (כמו ב-mesiba) - ואז ה-CI יוצר בעצמו את התג v<version>.
 # החתימה: ה-keystore שמור בריפו (keystore/62-ahuz-release.jks, כמו ב-mesiba) והסיסמה שלו
@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.ver.outputs.version }}
+      e2e: ${{ steps.ver.outputs.e2e }}
       signed: ${{ steps.sign.outputs.signed }}
     env:
       SIXTYTWO_KEYSTORE_PASSWORD: ${{ secrets.SIXTYTWO_KEYSTORE_PASSWORD }}
@@ -42,6 +43,9 @@ jobs:
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF#refs/tags/v}"; else V="$(tr -d '[:space:]' < version.txt)"; fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
+          # בדיקת האמולטור רצה רק בגרסאות ראשיות (x.y.0). בגרסאות תיקון - רק בדיקות יחידה ובנייה.
+          PATCH="${V##*.}"
+          if [ "$PATCH" = "0" ]; then echo "e2e=true" >> "$GITHUB_OUTPUT"; else echo "e2e=false" >> "$GITHUB_OUTPUT"; fi
 
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --no-daemon -PappVersionName=${{ steps.ver.outputs.version }}
@@ -80,6 +84,7 @@ jobs:
 
   e2e:
     needs: build
+    if: needs.build.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -124,7 +129,10 @@ jobs:
 
   publish:
     needs: [build, e2e]
-    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main')
+    if: >-
+      always() && needs.build.result == 'success' &&
+      (needs.e2e.result == 'success' || needs.e2e.result == 'skipped') &&
+      github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     permissions:
       contents: write

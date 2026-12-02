@@ -31,6 +31,7 @@ class SettingsStore private constructor(context: Context) {
             lastBackupMillis = prefs.getLong("lastBackupMillis", -1L).takeIf { it > 0 },
             setupDone = prefs.getBoolean("setupDone", false),
             setupMillis = prefs.getLong("setupMillis", 0L),
+            helpHintShown = prefs.getBoolean("helpHintShown", false),
         )
     }
 
@@ -49,6 +50,7 @@ class SettingsStore private constructor(context: Context) {
             .putLong("lastBackupMillis", s.lastBackupMillis ?: -1L)
             .putBoolean("setupDone", s.setupDone)
             .putLong("setupMillis", s.setupMillis)
+            .putBoolean("helpHintShown", s.helpHintShown)
             .commit()
         _flow.value = s
         return s

@@ -46,6 +46,17 @@ class MainActivity : ComponentActivity() {
         handle(intent)
     }
 
+    override fun onStart() {
+        super.onStart()
+        vm.onAppOpen(installDate())
+    }
+
+    private fun installDate(): java.time.LocalDate {
+        val t = runCatching { packageManager.getPackageInfo(packageName, 0).firstInstallTime }.getOrNull()
+            ?: System.currentTimeMillis()
+        return com.ibfix.sixtytwo.data.Repo.date(t)
+    }
+
     override fun onResume() {
         super.onResume()
         vm.onResume()
@@ -56,6 +67,11 @@ class MainActivity : ComponentActivity() {
         if (intent.getStringExtra(Notifier.EXTRA_OPEN) == Notifier.OPEN_BACKUP) {
             intent.removeExtra(Notifier.EXTRA_OPEN)
             vm.requestBackup()
+        }
+        if (intent.getStringExtra(Notifier.EXTRA_OPEN) == Notifier.OPEN_TODAY) {
+            intent.removeExtra(Notifier.EXTRA_OPEN)
+            vm.goHome()
+            vm.askAboutDay(java.time.LocalDate.now())
         }
         if (intent.getBooleanExtra(EXTRA_CONFIRM_EXTRA, false)) {
             intent.removeExtra(EXTRA_CONFIRM_EXTRA)

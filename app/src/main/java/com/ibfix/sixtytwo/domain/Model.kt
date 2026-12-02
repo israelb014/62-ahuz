@@ -35,6 +35,8 @@ data class AppSettings(
     val lastBackupMillis: Long? = null,
     val setupDone: Boolean = false,
     val setupMillis: Long = 0L,
+    /** הבועה "לא בטוחה מה לעשות?" כבר הוצגה */
+    val helpHintShown: Boolean = false,
 )
 
 data class DaySummary(

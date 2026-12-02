@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.ibfix.sixtytwo.Sync
 import com.ibfix.sixtytwo.data.Repo
+import com.ibfix.sixtytwo.domain.MissedDays
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -37,6 +38,9 @@ class AlarmReceiver : BroadcastReceiver() {
             }
             Alarms.REMIND_OUT -> if (s.reminderOutOn && todays.any { it.end == null }) {
                 Notifier.remind(context, Notifier.ID_REMIND_OUT, "עדיין במשמרת", "לא לשכוח לסמן יציאה")
+            }
+            Alarms.NOTHING_TODAY -> if (MissedDays.nothingToday(today, s, repo.allShifts(), repo.allMarks())) {
+                Notifier.nothingToday(context)
             }
             Alarms.BACKUP -> if (s.backupReminderOn) Notifier.backup(context)
         }

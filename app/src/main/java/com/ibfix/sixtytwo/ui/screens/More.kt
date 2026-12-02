@@ -49,13 +49,14 @@ fun MoreScreen(vm: MainVm) {
                 Tile("ייצוא דוח", Ic.Share, C.Coral, Modifier.weight(1f)) { vm.go(Screen.Export) }
                 Tile("על האפליקציה", Ic.Info, C.Sub, Modifier.weight(1f)) { vm.go(Screen.About) }
             }
+            Tile("איך משתמשים", Ic.Question, C.Mint, Modifier.fillMaxWidth(), ratio = 2.6f) { vm.go(Screen.Help) }
         }
     }
 }
 
 @Composable
-private fun Tile(title: String, icon: ImageVector, accent: Color, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.aspectRatio(0.9f).clip(CardShape).background(C.Card).clickable(onClick = onClick)) {
+private fun Tile(title: String, icon: ImageVector, accent: Color, modifier: Modifier, ratio: Float = 0.9f, onClick: () -> Unit) {
+    Box(modifier.aspectRatio(ratio).clip(CardShape).background(C.Card).clickable(onClick = onClick)) {
         DecoPercent(Modifier.align(Alignment.BottomStart).offset(x = (-12).dp, y = 40.dp), size = 150, alpha = 0.05f)
         Column(Modifier.fillMaxSize().padding(18.dp)) {
             Box(

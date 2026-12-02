@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import com.ibfix.sixtytwo.domain.AppSettings
+import com.ibfix.sixtytwo.domain.MissedDays
 import com.ibfix.sixtytwo.domain.Schedule
 import java.time.Instant
 import java.time.LocalDateTime
@@ -16,6 +17,7 @@ object Alarms {
     const val REMIND_OUT = "com.ibfix.sixtytwo.REMIND_OUT"
     const val BACKUP = "com.ibfix.sixtytwo.BACKUP"
     const val TICK = "com.ibfix.sixtytwo.TICK"
+    const val NOTHING_TODAY = "com.ibfix.sixtytwo.NOTHING_TODAY"
     const val TICK_MS = 5 * 60_000L
 
     private fun pi(context: Context, action: String, req: Int, create: Boolean = true): PendingIntent? =
@@ -59,6 +61,9 @@ object Alarms {
         } else {
             cancel(context, BACKUP, 3)
         }
+
+        val eveningAt = if (s.setupDone) Schedule.nextDaily(nowLdt, MissedDays.EVENING_MINUTES, s.workDays) else null
+        if (eveningAt != null) set(context, NOTHING_TODAY, 5, eveningAt.millis(zone)) else cancel(context, NOTHING_TODAY, 5)
 
         if (hasOpenShift) set(context, TICK, 4, now + TICK_MS) else cancel(context, TICK, 4)
     }

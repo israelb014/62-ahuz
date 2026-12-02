@@ -31,6 +31,8 @@ object Notifier {
 
     const val EXTRA_OPEN = "open"
     const val OPEN_BACKUP = "backup"
+    const val OPEN_TODAY = "today"
+    const val ID_NOTHING_TODAY = 5
 
     fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT < 26) return
@@ -119,6 +121,18 @@ object Notifier {
             .setContentIntent(openApp(context, 30, OPEN_BACKUP))
             .build()
         NotificationManagerCompat.from(context).notify(ID_BACKUP, n)
+    }
+
+    @Suppress("MissingPermission")
+    fun nothingToday(context: Context) {
+        if (!canPost(context)) return
+        val n = base(context, CH_REMIND)
+            .setContentTitle("לא נרשם כלום היום. מה היה?")
+            .setContentText("לחיצה אחת ומסמנים")
+            .setAutoCancel(true)
+            .setContentIntent(openApp(context, 40, OPEN_TODAY))
+            .build()
+        NotificationManagerCompat.from(context).notify(ID_NOTHING_TODAY, n)
     }
 
     fun cancel(context: Context, id: Int) = NotificationManagerCompat.from(context).cancel(id)

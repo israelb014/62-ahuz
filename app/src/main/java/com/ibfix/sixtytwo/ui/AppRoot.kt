@@ -26,7 +26,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.ibfix.sixtytwo.domain.Backup
+import com.ibfix.sixtytwo.domain.Calc
+import com.ibfix.sixtytwo.domain.MissedDays
 import com.ibfix.sixtytwo.ui.screens.AboutScreen
+import com.ibfix.sixtytwo.ui.screens.HelpHint
+import com.ibfix.sixtytwo.ui.screens.HelpScreen
+import com.ibfix.sixtytwo.ui.screens.MissedDayDialog
+import java.time.YearMonth
 import com.ibfix.sixtytwo.ui.screens.ExportScreen
 import com.ibfix.sixtytwo.ui.screens.HistoryScreen
 import com.ibfix.sixtytwo.ui.screens.HomeScreen
@@ -97,6 +103,20 @@ fun AppRoot(vm: MainVm) {
                     Screen.History -> HistoryScreen(vm)
                     Screen.Export -> ExportScreen(vm)
                     Screen.About -> AboutScreen(vm)
+                    Screen.Help -> HelpScreen(vm)
+                }
+            }
+            if (screen == Screen.Home && !settings.helpHintShown) HelpHint { vm.helpHintSeen() }
+
+            // ימים שלא נרשמו: רק אחרי שאין משמרת שנשכחה פתוחה
+            val queue by vm.missedQueue.collectAsState()
+            val shifts by vm.shifts.collectAsState()
+            val marks by vm.marks.collectAsState()
+            val all = shifts
+            if (all != null && Calc.forgottenShift(all, vm.today) == null) {
+                val day = queue.firstOrNull { MissedDays.isUnrecorded(it, all, marks) }
+                if (day != null) {
+                    MissedDayDialog(vm, day, Calc.dailyTargetMillis(YearMonth.from(day), settings))
                 }
             }
         }

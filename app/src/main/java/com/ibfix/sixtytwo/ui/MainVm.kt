@@ -10,6 +10,7 @@ import com.ibfix.sixtytwo.data.Repo
 import com.ibfix.sixtytwo.domain.AppSettings
 import com.ibfix.sixtytwo.domain.Backup
 import com.ibfix.sixtytwo.domain.DayType
+import com.ibfix.sixtytwo.domain.MissedDays
 import com.ibfix.sixtytwo.domain.Shift
 import com.ibfix.sixtytwo.update.UpdateInfo
 import com.ibfix.sixtytwo.update.Updater
@@ -32,6 +33,7 @@ sealed interface Screen {
     data object History : Screen
     data object Export : Screen
     data object About : Screen
+    data object Help : Screen
 }
 
 data class Undo(val token: Long, val message: String, val action: suspend () -> Unit)
@@ -58,6 +60,8 @@ class MainVm(app: Application) : AndroidViewModel(app) {
     val update = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val showUpdateDialog = MutableStateFlow(false)
     val stack = mutableStateListOf<Screen>(Screen.Home)
+    /** ימים שלא נרשמו ושעליהם האפליקציה שואלת בפתיחה הזו */
+    val missedQueue = MutableStateFlow<List<LocalDate>>(emptyList())
     private var checkedUpdate = false
 
     init {
@@ -84,6 +88,37 @@ class MainVm(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    // ---------- ימים שלא נרשמו ----------
+    /** בכל פתיחה של האפליקציה: עד 3 ימי עבודה שעברו בלי רישום, מיום ההתקנה */
+    fun onAppOpen(installDate: LocalDate) {
+        if (!settings.value.setupDone) return
+        viewModelScope.launch {
+            val pending = MissedDays.pending(
+                Repo.date(System.currentTimeMillis()), installDate, settings.value, repo.allShifts(), repo.allMarks(),
+            )
+            missedQueue.value = (missedQueue.value + pending).distinct()
+        }
+    }
+
+    /** מההתראה של 20:00: לשאול על היום */
+    fun askAboutDay(date: LocalDate) {
+        missedQueue.value = (listOf(date) + missedQueue.value).distinct()
+    }
+
+    fun answerMissed(date: LocalDate, type: DayType) {
+        missedQueue.value = missedQueue.value - date
+        if (type != DayType.WORK) setDayType(date, type)
+    }
+
+    fun answerMissedWorked(date: LocalDate, start: Long, end: Long) {
+        missedQueue.value = missedQueue.value - date
+        addShift(date, start, end)
+    }
+
+    fun missedLater() { missedQueue.value = emptyList() }
+
+    fun helpHintSeen() = mutate { repo.updateSettings { it.copy(helpHintShown = true) } }
 
     // ---------- ניווט ----------
     fun go(s: Screen) { stack.add(s) }

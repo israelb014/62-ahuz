@@ -120,10 +120,13 @@ fun HomeScreen(vm: MainVm) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             RoundIconButton(Ic.Grid, "עוד", Modifier.testTag("nav_more")) { vm.go(Screen.More) }
+            Spacer(Modifier.width(56.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 PercentText(settings.percent, 34, color = C.Gold)
                 Text(He.fullDate(today), style = heebo(15, FontWeight.Medium, C.Sub))
             }
+            RoundIconButton(Ic.Question, "איך עושים מה", Modifier.testTag("nav_help")) { vm.go(Screen.Help) }
+            Spacer(Modifier.width(8.dp))
             RoundIconButton(Ic.Gear, "הגדרות", Modifier.testTag("nav_settings")) { vm.go(Screen.Settings) }
         }
 
