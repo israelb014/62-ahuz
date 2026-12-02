@@ -43,7 +43,8 @@ object Alarms {
     /** קובע מחדש את כל התזכורות לפי ההגדרות והמצב הנוכחי */
     fun scheduleAll(context: Context, s: AppSettings, hasOpenShift: Boolean, now: Long = System.currentTimeMillis()) {
         val zone = ZoneId.systemDefault()
-        val nowLdt = LocalDateTime.ofInstant(Instant.ofEpochMilli(now), zone)
+        // מרווח קטן, כדי שתזכורת שהתעוררה רגע לפני הזמן לא תיקבע שוב לאותה דקה
+        val nowLdt = LocalDateTime.ofInstant(Instant.ofEpochMilli(now), zone).plusMinutes(1)
 
         val inAt = if (s.setupDone && s.reminderInOn) Schedule.nextDaily(nowLdt, s.reminderInMinutes, s.workDays) else null
         if (inAt != null) set(context, REMIND_IN, 1, inAt.millis(zone)) else cancel(context, REMIND_IN, 1)

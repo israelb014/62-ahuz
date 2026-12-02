@@ -57,6 +57,8 @@ fun NumberStepper(
     LaunchedEffect(value) { if (text.toIntOrNull() != value) text = value.toString() }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         StepButton(Ic.Plus) { (value + 1).coerceIn(range).let(onChange) }
+        val dir = if (suffix == "%") androidx.compose.ui.unit.LayoutDirection.Ltr else androidx.compose.ui.unit.LayoutDirection.Rtl
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides dir) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
             BasicTextField(
                 value = text,
@@ -72,6 +74,7 @@ fun NumberStepper(
                 modifier = Modifier.width(96.dp),
             )
             Text(suffix, style = heebo(20, FontWeight.Black, C.Gold), modifier = Modifier.padding(bottom = 8.dp))
+        }
         }
         StepButton(Ic.Minus) { (value - 1).coerceIn(range).let(onChange) }
     }

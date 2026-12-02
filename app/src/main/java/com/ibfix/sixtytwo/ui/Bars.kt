@@ -1,6 +1,16 @@
 package com.ibfix.sixtytwo.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -58,7 +68,7 @@ fun BoxScope.MessageBar(vm: MainVm) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (u != null) {
-                    Ring(1f, 28.dp, 3.dp, colors = listOf(C.Gold, C.Gold)) {}
+                    Countdown(u.token)
                     Spacer(Modifier.width(12.dp))
                 }
                 Text(
@@ -76,5 +86,19 @@ fun BoxScope.MessageBar(vm: MainVm) {
                 }
             }
         }
+    }
+}
+
+/** טבעת קטנה שמתרוקנת במשך 10 השניות של הביטול */
+@Composable
+private fun Countdown(token: Long) {
+    val a = remember(token) { Animatable(1f) }
+    LaunchedEffect(token) { a.animateTo(0f, tween(10_000, easing = LinearEasing)) }
+    Canvas(Modifier.size(28.dp)) {
+        val sw = 3.dp.toPx()
+        val d = size.minDimension - sw
+        val tl = Offset(sw / 2, sw / 2)
+        drawArc(C.Track, 0f, 360f, false, tl, Size(d, d), style = Stroke(sw))
+        drawArc(C.Gold, -90f, 360f * a.value, false, tl, Size(d, d), style = Stroke(sw, cap = StrokeCap.Round))
     }
 }

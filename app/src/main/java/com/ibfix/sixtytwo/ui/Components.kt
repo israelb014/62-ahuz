@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -271,6 +272,7 @@ fun TimePickerDialog(
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit,
 ) {
+    key(title, initialMinutes) {
     val state = rememberTimePickerState(initialMinutes / 60, initialMinutes % 60, is24Hour = true)
     Dialog(
         onDismissRequest = { if (dismissible) onDismiss() },
@@ -296,6 +298,7 @@ fun TimePickerDialog(
                 }
             }
         }
+    }
     }
 }
 
