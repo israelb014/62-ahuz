@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -244,6 +245,7 @@ private fun PercentSign(
         // עיגול עליון - נכנסתי
         Box(
             Modifier
+                .align(AbsoluteAlignment.TopLeft)
                 .absoluteOffset(x = w - m - d, y = m)
                 .size(d)
                 .then(if (!inside) Modifier.glow(C.Mint, 0.35f * p, 0.95f) else Modifier),
@@ -280,6 +282,7 @@ private fun PercentSign(
         // עיגול תחתון - יצאתי
         Box(
             Modifier
+                .align(AbsoluteAlignment.TopLeft)
                 .absoluteOffset(x = m, y = h - m - d)
                 .size(d)
                 .then(if (inside) Modifier.glow(C.Coral, 0.35f * p, 0.95f) else Modifier),

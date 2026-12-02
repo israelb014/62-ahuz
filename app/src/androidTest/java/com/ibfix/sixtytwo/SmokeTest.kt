@@ -53,6 +53,7 @@ class SmokeTest {
     private fun shot(name: String) {
         runCatching {
             compose.waitForIdle()
+            Thread.sleep(1200)
             val inst = InstrumentationRegistry.getInstrumentation()
             val bmp = inst.uiAutomation.takeScreenshot() ?: return
             val dir = java.io.File(inst.targetContext.getExternalFilesDir(null), "shots").apply { mkdirs() }
