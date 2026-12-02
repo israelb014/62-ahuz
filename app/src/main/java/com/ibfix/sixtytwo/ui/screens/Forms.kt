@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -71,7 +73,7 @@ fun NumberStepper(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 textStyle = heebo(40, FontWeight.Black).copy(textAlign = TextAlign.Center, textDirection = TextDirection.Ltr),
                 cursorBrush = SolidColor(C.Gold),
-                modifier = Modifier.width(96.dp),
+                modifier = Modifier.width(IntrinsicSize.Min).widthIn(min = 40.dp),
             )
             Text(suffix, style = heebo(20, FontWeight.Black, C.Gold), modifier = Modifier.padding(bottom = 8.dp))
         }

@@ -56,6 +56,7 @@ import com.ibfix.sixtytwo.domain.Shift
 import com.ibfix.sixtytwo.ui.C
 import com.ibfix.sixtytwo.ui.ConfirmDialog
 import com.ibfix.sixtytwo.ui.DecoPercent
+import com.ibfix.sixtytwo.ui.DecoLayer
 import com.ibfix.sixtytwo.ui.Ic
 import com.ibfix.sixtytwo.ui.MainVm
 import com.ibfix.sixtytwo.ui.MiniRing
@@ -398,7 +399,7 @@ private fun SmallStat(label: String, value: String, accent: Color, modifier: Mod
             .background(C.Card)
             .combinedClickable(onClick = {}, onLongClick = onLong),
     ) {
-        DecoPercent(Modifier.align(Alignment.BottomStart).padding(start = 0.dp), size = 70, alpha = 0.04f)
+        DecoLayer(size = 70, alpha = 0.04f, x = -6, y = 22)
         Column(Modifier.padding(vertical = 14.dp, horizontal = 12.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(accent))
             Spacer(Modifier.height(6.dp))

@@ -57,6 +57,7 @@ import com.ibfix.sixtytwo.ui.C
 import com.ibfix.sixtytwo.ui.CardShape
 import com.ibfix.sixtytwo.ui.ConfirmDialog
 import com.ibfix.sixtytwo.ui.DecoPercent
+import com.ibfix.sixtytwo.ui.DecoLayer
 import com.ibfix.sixtytwo.ui.Ic
 import com.ibfix.sixtytwo.ui.MainVm
 import com.ibfix.sixtytwo.ui.MiniRing
@@ -245,7 +246,7 @@ fun DayEditor(vm: MainVm, d: DaySummary, dailyTarget: Long, onClose: () -> Unit)
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Box(Modifier.fillMaxWidth().padding(16.dp).clip(CardShape).background(C.Card)) {
-                DecoPercent(Modifier.align(Alignment.BottomStart).offset(x = (-14).dp, y = 40.dp), size = 160)
+                DecoLayer(size = 160, x = -14, y = 40)
                 Column(Modifier.heightIn(max = 640.dp).verticalScroll(rememberScrollState()).padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -123,8 +124,16 @@ fun PCard(
     if (border != null) m = m.border(border, CardShape)
     if (onClick != null) m = m.clickable(onClick = onClick)
     Box(m) {
-        if (deco) DecoPercent(Modifier.align(Alignment.BottomStart).offset(x = (-14).dp, y = 34.dp))
+        if (deco) DecoLayer()
         Column(Modifier.padding(18.dp), content = content)
+    }
+}
+
+/** סימן אחוז ענק כשכבת רקע שלא משפיעה על גודל הכרטיס */
+@Composable
+fun BoxScope.DecoLayer(size: Int = 120, alpha: Float = 0.05f, x: Int = -14, y: Int = 34) {
+    Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomStart) {
+        DecoPercent(Modifier.wrapContentSize(unbounded = true, align = Alignment.BottomStart).offset(x = x.dp, y = y.dp), size, alpha)
     }
 }
 
@@ -316,7 +325,7 @@ fun ConfirmDialog(
     Dialog(onDismissRequest = onDismiss) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Box(Modifier.clip(CardShape).background(C.Card)) {
-                DecoPercent(Modifier.align(Alignment.BottomStart).offset(x = (-10).dp, y = 30.dp))
+                DecoLayer(x = -10, y = 30)
                 Column(Modifier.padding(22.dp)) {
                     Text(title, style = heebo(22, FontWeight.Black))
                     if (text != null) {
