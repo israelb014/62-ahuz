@@ -186,7 +186,7 @@ fun BalanceCard(month: MonthSummary, modifier: Modifier = Modifier) {
             Column(Modifier.weight(1f)) {
                 Text("יתרה", style = heebo(16, FontWeight.Bold, C.Sub))
                 Text(
-                    "${if (pos) "+" else "-"}${He.hm(month.balanceMillis)} שעות",
+                    "${He.hm(month.balanceMillis)} שעות ${if (pos) "עודף" else "חוסר"}",
                     style = heebo(15, FontWeight.Medium, C.Sub),
                 )
             }
