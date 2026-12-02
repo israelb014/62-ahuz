@@ -24,6 +24,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,6 +107,7 @@ fun BoxScope.HelpHint(onDismiss: () -> Unit) {
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
     ) {
         // כפתור העזרה נמצא שני משמאל בסרגל העליון: 16 + 48 + 8 = 72dp, מרכזו ב-96dp
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Column(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(x = 40.dp, y = 62.dp)) {
             Canvas(Modifier.absoluteOffset(x = 46.dp).size(20.dp, 10.dp)) {
                 val p = Path().apply {
@@ -111,10 +117,11 @@ fun BoxScope.HelpHint(onDismiss: () -> Unit) {
             }
             Text(
                 "לא בטוחה מה לעשות? לחצי כאן",
-                style = heebo(17, FontWeight.Black, C.Ink),
-                modifier = Modifier.widthIn(max = 260.dp).clip(RoundedCornerShape(18.dp)).background(C.Gold)
+                style = heebo(17, FontWeight.Black, C.Ink).copy(textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
+                modifier = Modifier.widthIn(max = 300.dp).clip(RoundedCornerShape(18.dp)).background(C.Gold)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
             )
+        }
         }
     }
 }
