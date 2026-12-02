@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg">
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="10dp"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_slash" />
+    <TextView
+        android:layout_width="66dp"
+        android:layout_height="66dp"
+        android:layout_gravity="top|right"
+        android:layout_margin="10dp"
+        android:background="@drawable/circle_mint"
+        android:gravity="center"
+        android:text="נכנסתי"
+        android:textColor="#14121F"
+        android:textStyle="bold" />
+    <TextView
+        android:layout_width="66dp"
+        android:layout_height="66dp"
+        android:layout_gravity="bottom|left"
+        android:layout_margin="10dp"
+        android:background="@drawable/circle_gray"
+        android:gravity="center"
+        android:text="יצאתי"
+        android:textColor="#6E6886"
+        android:textStyle="bold" />
+</FrameLayout>

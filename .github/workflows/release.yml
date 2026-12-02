@@ -1,0 +1,147 @@
+name: Build, test, release
+
+# push ל-main: בדיקות יחידה, בנייה ובדיקת אמולטור.
+# תג גרסה (v1.2.3): כל זה, ובסוף פרסום ה-APK החתום ל-GitHub Releases.
+# החתימה: ה-keystore שמור בריפו (keystore/62-ahuz-release.jks, כמו ב-mesiba) והסיסמה שלו
+# נמצאת רק ב-secret בשם SIXTYTWO_KEYSTORE_PASSWORD. בלי ה-secret ה-CI בונה ובודק, אבל לא מפרסם.
+# אסור להחליף את ה-keystore אי פעם - אחרת עדכונים לא יותקנו.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      signed: ${{ steps.sign.outputs.signed }}
+    env:
+      SIXTYTWO_KEYSTORE_PASSWORD: ${{ secrets.SIXTYTWO_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Read version
+        id: ver
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF#refs/tags/v}"; else V="0.0.${{ github.run_number }}"; fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon -PappVersionName=${{ steps.ver.outputs.version }}
+
+      - name: Build APKs
+        run: ./gradlew assembleRelease assembleDebug assembleDebugAndroidTest --no-daemon -PappVersionName=${{ steps.ver.outputs.version }}
+
+      - name: Collect and verify
+        id: sign
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mkdir -p out
+          cp app/build/outputs/apk/debug/app-debug.apk out/app-debug.apk
+          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk out/app-debug-androidTest.apk
+          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
+            cp app/build/outputs/apk/release/app-release.apk out/62-ahuz.apk
+            "$BT/apksigner" verify --print-certs out/62-ahuz.apk
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No SIXTYTWO_KEYSTORE_PASSWORD secret - release APK not signed in CI"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-results
+          path: app/build/reports/tests
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: out
+          retention-days: 14
+
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: out
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulator system image cache
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/lib/android/sdk/system-images/android-34/google_apis/x86_64
+          key: sysimg-34-google_apis-x86_64-v1
+
+      - name: Emulator test (clock in, clock out, monthly report)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -timezone Asia/Jerusalem
+          script: bash e2e/run.sh out
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-output
+          path: e2e/out
+          retention-days: 14
+
+  publish:
+    needs: [build, e2e]
+    if: startsWith(github.ref, 'refs/tags/v') && needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: out
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          NOTES="62 אחוז - גרסה ${{ needs.build.outputs.version }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/62-ahuz.apk --clobber
+          else
+            gh release create "$TAG" out/62-ahuz.apk --title "$TAG" --notes "$NOTES" --verify-tag --latest
+          fi
