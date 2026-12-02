@@ -24,9 +24,9 @@ Kotlin, Jetpack Compose, Room, Glance. minSdk 26, targetSdk 37. חבילה `com.
 
 - `./gradlew testDebugUnitTest` - בדיקות יחידה לכל החישובים.
 - `e2e/run.sh` - בדיקת אמולטור קצרה (כניסה, יציאה, דוח חודשי). רצה ב-CI.
-- תג `vX.Y.Z` בונה APK חתום ומפרסם ל-Releases.
+- פרסום גרסה: מעלים את המספר ב-`version.txt` ודוחפים ל-main (או דוחפים תג `vX.Y.Z`). ה-CI בונה, בודק, יוצר את התג ומפרסם את ה-APK החתום ל-Releases.
 
 ### חתימה
 ה-keystore שמור בריפו: `keystore/62-ahuz-release.jks` (alias `sixtytwo`). אסור להחליף אותו אף פעם, אחרת עדכונים לא יותקנו.
 הסיסמה **לא** בריפו. כדי שה-CI יחתום ויפרסם בעצמו, צריך להוסיף אותה כ-secret בשם `SIXTYTWO_KEYSTORE_PASSWORD`
-(Settings → Secrets and variables → Actions). בלי ה-secret ה-CI בונה ומריץ בדיקות, אבל לא מפרסם.
+(Settings → Secrets and variables → Actions). בלי ה-secret ה-CI מפרסם רק APK שנחתם מראש עם אותו keystore ונשמר בענף `dist` בשם `62-ahuz-<גרסה>.apk`, ורק אחרי שבדק שטביעת האצבע של התעודה והגרסה תואמות.

@@ -5,8 +5,8 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
-// הגרסה מגיעה מהתג (v1.2.3) דרך -PappVersionName. versionCode נגזר ממנה כדי שכל גרסה חדשה תהיה גבוהה יותר.
-val appVersionName = (project.findProperty("appVersionName") ?: "1.0.0").toString()
+// הגרסה מגיעה מ-version.txt (או מהתג דרך -PappVersionName). versionCode נגזר ממנה כדי שכל גרסה חדשה תהיה גבוהה יותר.
+val appVersionName = (project.findProperty("appVersionName") ?: rootProject.file("version.txt").readText().trim()).toString()
 val appVersionCode = appVersionName.split(".").map { it.toIntOrNull() ?: 0 }
     .let { (it.getOrElse(0) { 0 } * 10000) + (it.getOrElse(1) { 0 } * 100) + it.getOrElse(2) { 0 } }
 
